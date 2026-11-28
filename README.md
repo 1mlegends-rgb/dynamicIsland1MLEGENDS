@@ -1,3 +1,4 @@
-# 1MLEGENDS Dynamic Island
-بناء APK: ارفع المجلد إلى GitHub -> Actions -> Build APK -> حمّل الـ artifact.
-أو محلياً: gradle assembleDebug  (يتطلب JDK 17 + Android SDK 34)
+# 🏝️ 1MLEGENDS Dynamic Island Ultimate (v3)
+- المواصفات الهندسية: `DYNAMIC_ISLAND_SPEC/` (ARCHITECTURE, ANIMATIONS, STATES.json, EVENTS, PERMISSIONS, IOS_REFERENCE, ANDROID_LIMITATIONS + خطط الاختبار)
+- محرك الحركة والحالات: `app/src/main/java/com/legends1m/island/engine/`
+- بناء APK موقّع: `gradle assembleRelease` أو GitHub Actions (build.yml)

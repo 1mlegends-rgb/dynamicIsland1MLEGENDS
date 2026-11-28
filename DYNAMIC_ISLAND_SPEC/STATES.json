@@ -1,0 +1,47 @@
+{
+  "name": "1MLEGENDS Dynamic Island State Machine",
+  "version": 2,
+  "states": {
+    "HIDDEN":         { "size": "1x1", "alpha": 0, "desc": "مخفية (الوضع الأفقي)" },
+    "IDLE":           { "size": "W x H", "desc": "قرص فارغ؛ لا نشاط" },
+    "COMPACT":        { "size": "(W+96) x H", "desc": "leading + trailing" },
+    "COMPACT_BUBBLE": { "size": "(W+96) x H + bubble", "desc": "compact + نشاط ثانوي كفقاعة (Minimal)" },
+    "EXPANDED":       { "size": "350 x (76 [+48 controls] [+12 progress])", "desc": "leading/center/trailing/bottom" }
+  },
+  "events": ["ACTIVITY", "TAP", "DRAG_EXPAND", "DRAG_COLLAPSE", "SWIPE_UP", "TIMEOUT", "HIDE", "SHOW"],
+  "context": {
+    "hidden": "landscape && hide_land",
+    "primaryId": "id of highest-priority (or pinned) activity",
+    "hasSecondary": "a persistent activity exists besides primary",
+    "forceExpand": "primary.autoExpand == true"
+  },
+  "derived": { "base": "primaryId==null ? IDLE : (hasSecondary ? COMPACT_BUBBLE : COMPACT)" },
+  "transitions": [
+    { "from": "*", "guard": "ctx.hidden", "to": "HIDDEN" },
+    { "from": "HIDDEN", "on": "any", "guard": "forceExpand", "to": "EXPANDED", "motion": "SHOW" },
+    { "from": "HIDDEN", "on": "any", "to": "base", "motion": "SHOW" },
+    { "from": "IDLE", "on": "ACTIVITY", "guard": "forceExpand && primaryId", "to": "EXPANDED", "motion": "EXPAND" },
+    { "from": "IDLE", "on": "any", "to": "base", "motion": "MORPH" },
+    { "from": ["COMPACT", "COMPACT_BUBBLE"], "on": ["TAP", "DRAG_EXPAND"], "guard": "primaryId", "to": "EXPANDED", "sets": "expandedFor=primaryId", "motion": "EXPAND" },
+    { "from": ["COMPACT", "COMPACT_BUBBLE"], "on": "ACTIVITY", "guard": "forceExpand", "to": "EXPANDED", "motion": "EXPAND" },
+    { "from": ["COMPACT", "COMPACT_BUBBLE"], "on": "any", "to": "base", "motion": "MORPH" },
+    { "from": "EXPANDED", "on": ["SWIPE_UP", "DRAG_COLLAPSE", "TIMEOUT"], "to": "base", "sets": "expandedFor=null", "motion": "COLLAPSE" },
+    { "from": "EXPANDED", "on": "any", "guard": "primaryId && (forceExpand || primaryId==expandedFor)", "to": "EXPANDED" },
+    { "from": "EXPANDED", "on": "any", "to": "base", "sets": "expandedFor=null", "motion": "COLLAPSE" }
+  ],
+  "tapSideEffects": {
+    "IDLE": "open settings (single) / lock screen (double)",
+    "COMPACT*": "expand + schedule auto-collapse",
+    "EXPANDED": "open related app",
+    "bubble": "toggle pinned secondary"
+  },
+  "priorities": { "CALL_RINGING": 100, "CALL": 90, "EVT": 70, "NAV": 55, "TIMER": 50, "MUSIC": 40 },
+  "motionSpecs": {
+    "EXPAND":   { "width": [380, 0.72], "height": [330, 0.74], "radius": [300, 0.90], "bubble": [520, 0.60], "followDelayMs": 30, "leader": "width" },
+    "COLLAPSE": { "width": [560, 0.86], "height": [600, 0.86], "radius": [420, 0.95], "bubble": [520, 0.60], "followDelayMs": 30, "leader": "height" },
+    "MORPH":    { "width": [520, 0.78], "height": [520, 0.78], "radius": [520, 0.90], "bubble": [520, 0.60], "followDelayMs": 0 },
+    "SHOW":     { "all": [450, 0.85], "followDelayMs": 0 },
+    "HIDE":     { "all": [700, 1.0], "followDelayMs": 0 }
+  },
+  "gesture": { "commitProgress": 0.4, "commitVelocityPxPerSec": 900, "rubberBandNegative": 0.2, "rubberBandOver": 0.25, "longPressMs": 450 }
+}
